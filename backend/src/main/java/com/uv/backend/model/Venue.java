@@ -1,16 +1,17 @@
 package com.uv.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+
+import java.util.List;
 
 @Entity
 @Table(name = "venues", indexes = {
         @Index(name = "idx_venues_coords", columnList = "latitude,longitude")
 })
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -45,4 +46,8 @@ public class Venue {
     private String photos;    // CSV of URLs for MVP
 
     private Boolean active = true;
+    @OneToMany(mappedBy = "venue", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference(value = "venue-booking")
+    @ToString.Exclude
+    private List<Booking> bookings;
 }

@@ -14,6 +14,16 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 
 export default function VenueDetailPage() {
   const { id } = useParams();
@@ -21,6 +31,13 @@ export default function VenueDetailPage() {
   const [venue, setVenue] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [open, setOpen] = useState(false);
+  const [booking, setBooking] = useState({
+    bookingDate: "",
+    startTime: "",
+    hour: 1,
+    sport: "",
+  });
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -44,6 +61,35 @@ export default function VenueDetailPage() {
 
     fetchVenue();
   }, [id, router]);
+
+  const handleChange = (e) => {
+    setBooking({ ...booking, [e.target.name]: e.target.value });
+  };
+
+  const handleBook = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+
+    try {
+      const payload = {
+        ...booking,
+        sport: venue.sport,
+        venue: { id: venue.id },
+      };
+
+      await api.post("/api/bookings", payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      toast.success("Booking successful!");
+      setOpen(false);
+    } catch (err) {
+      toast.error("Failed to create booking. Try again.");
+    }
+  };
 
   if (loading)
     return (
@@ -88,7 +134,7 @@ export default function VenueDetailPage() {
         )}
 
         <CardHeader>
-          <CardTitle className="text-2xl">{venue.name}</CardTitle>
+          <CardTitle className="text-2xl font-bold">{venue.name}</CardTitle>
           <CardDescription>{venue.address}</CardDescription>
         </CardHeader>
 
@@ -97,9 +143,7 @@ export default function VenueDetailPage() {
             <p className="text-gray-600">
               <strong>Sport:</strong> {venue.sport}
             </p>
-            <Badge variant="secondary">
-              ₹{venue.pricePerHour}/hour
-            </Badge>
+            <Badge variant="secondary">₹{venue.pricePerHour}/hour</Badge>
           </div>
 
           {venue.amenities && (
@@ -130,9 +174,71 @@ export default function VenueDetailPage() {
             </div>
           )}
 
-          <Button className="w-full mt-4">Book Now</Button>
+          <Button className="w-full mt-4 text-lg" onClick={() => setOpen(true)}>
+            Book Now
+          </Button>
         </CardContent>
       </Card>
+
+      {/* Booking Modal */}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-center">
+              Book Your Slot
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <Label className="mb-2">Date</Label>
+              <Input
+                type="date"
+                name="bookingDate"
+                value={booking.bookingDate}
+                onChange={handleChange}
+                min={new Date().toISOString().split("T")[0]}
+              />
+            </div>
+            <div>
+              <Label className="mb-2">Start Time</Label>
+              <Input
+                type="time"
+                name="startTime"
+                value={booking.startTime}
+                onChange={handleChange}
+              />
+            </div>
+            <div>
+              <Label className="mb-2">Duration (hours)</Label>
+              <Input
+                type="number"
+                name="hour"
+                min="1"
+                max="8"
+                value={booking.hour}
+                onChange={handleChange}
+              />
+            </div>
+            <div>
+              <Label className="mb-2">Court Name</Label>
+              <Input
+                type="text"
+                name="sport"
+                placeholder="e.g. Cricket"
+                value={booking.sport}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button className="w-full mt-4" onClick={handleBook}>
+              Confirm Booking
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

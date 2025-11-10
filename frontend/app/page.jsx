@@ -78,7 +78,6 @@ export default function HomePage() {
           router.replace("/login");
           return;
         }
-        toast.error("Failed to fetch venues. Please login again.");
         router.replace("/login");
       }
 
@@ -98,6 +97,7 @@ export default function HomePage() {
       setVenues(venuesWithDistance);
       setFilteredVenues(venuesWithDistance);
     } catch (err) {
+      console.log("err", err)
       toast.error("Failed to fetch venues. Please login again.");
       setError(err.message || "Something went wrong");
     } finally {
@@ -197,9 +197,9 @@ export default function HomePage() {
           />
         </div>
         {(userRole === "OWNER" || userRole === "ADMIN") && (
-        <Link href="/owner/new" className="sm:ml-auto">
-          <Button>List Your Venues</Button>
-        </Link>
+          <Link href="/owner/new" className="sm:ml-auto">
+            <Button>List Your Venues</Button>
+          </Link>
         )}
       </div>
 
