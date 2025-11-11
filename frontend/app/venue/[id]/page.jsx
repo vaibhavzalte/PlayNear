@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import api from "../../../lib/api";
+import { jwtDecode } from "jwt-decode";
 import {
   Card,
   CardHeader,
@@ -38,6 +39,7 @@ export default function VenueDetailPage() {
     hour: 1,
     sport: "",
   });
+  const [userRole, setUserRole] = useState(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -53,6 +55,12 @@ export default function VenueDetailPage() {
         });
         setVenue(data);
         setLoading(false);
+        if (!token) {
+          router.replace("/login");
+          return;
+        }
+        const decoded = jwtDecode(token);
+        setUserRole(decoded.role);
       } catch (err) {
         setError("Failed to load venue details");
         setLoading(false);
@@ -173,10 +181,11 @@ export default function VenueDetailPage() {
               ></iframe>
             </div>
           )}
-
-          <Button className="w-full mt-4 text-lg" onClick={() => setOpen(true)}>
-            Book Now
-          </Button>
+          {(userRole === "PLAYER" || userRole === "ADMIN") && (
+            <Button className="w-full mt-4 text-lg" onClick={() => setOpen(true)}>
+              Book Now
+            </Button>
+          )}
         </CardContent>
       </Card>
 

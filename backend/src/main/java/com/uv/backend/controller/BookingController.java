@@ -1,5 +1,7 @@
 package com.uv.backend.controller;
 
+import com.uv.backend.dto.BookingDTO;
+import com.uv.backend.mapper.DtoMapper;
 import com.uv.backend.model.Booking;
 import com.uv.backend.service.BookingService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,8 +19,8 @@ public class BookingController {
     private final BookingService bookingService;
 
     @PostMapping
-    public ResponseEntity<Booking> createBooking(@RequestBody Booking booking, HttpServletRequest request) {
-        return ResponseEntity.ok(bookingService.create(booking, request));
+    public ResponseEntity<BookingDTO> createBooking(@RequestBody Booking booking, HttpServletRequest request) {
+        return ResponseEntity.ok(DtoMapper.toBookingDTO(bookingService.create(booking, request)));
     }
 
 }

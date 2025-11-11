@@ -197,9 +197,14 @@ export default function HomePage() {
           />
         </div>
         {(userRole === "OWNER" || userRole === "ADMIN") && (
-          <Link href="/owner/new" className="sm:ml-auto">
-            <Button>List Your Venues</Button>
-          </Link>
+          <div className="flex gap-2">
+            <Link href="/owner/new" className="sm:ml-auto">
+              <Button>List Your Venues</Button>
+            </Link>
+            <Link href="/owner/listed" className="sm:ml-auto">
+              <Button className="bg-sky-600 hover:bg-blue-700">My Listed Venues</Button>
+            </Link>
+          </div>
         )}
       </div>
 

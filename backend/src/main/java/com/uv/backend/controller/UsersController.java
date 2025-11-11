@@ -1,9 +1,10 @@
 package com.uv.backend.controller;
 
+import com.uv.backend.dto.UsersDTO;
+import com.uv.backend.mapper.DtoMapper;
 import com.uv.backend.model.Users;
 import com.uv.backend.service.UsersService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,9 +25,9 @@ public class UsersController {
     }
 
     @PostMapping("/register")
-    public Users createUsers(@RequestBody Users user) {
+    public UsersDTO createUsers(@RequestBody Users user) {
         log.info("Creating user with email: {}", user.getEmail());
-        return usersService.createUser(user);
+        return DtoMapper.toUsersDTO(usersService.createUser(user));
     }
 
     @PostMapping("/login")
@@ -36,8 +37,8 @@ public class UsersController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    public List<Users> getUserList() {
-        return usersService.getListOfUsers();
+//    @PreAuthorize("hasRole('ADMIN')")
+    public List<UsersDTO> getUserList() {
+        return DtoMapper.toUsersDTOList(usersService.getListOfUsers());
     }
 }

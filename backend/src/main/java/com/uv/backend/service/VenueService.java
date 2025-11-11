@@ -48,4 +48,18 @@ public class VenueService {
     public List<Venue> findNearby(Double lat, Double lng, Double radius) {
         return venueRepository.findNearby(lat, lng, radius);
     }
+
+    public List<Venue> getListOfVenuesOfLoginUser(HttpServletRequest request) {
+        String token = request.getHeader("Authorization");
+        if (token == null || !token.startsWith("Bearer ")) {
+            throw new RuntimeException("Missing or invalid token");
+        }
+        token = token.substring(7);
+        String email = jwtService.extractUsername(token);
+        if (email == null) {
+            throw new RuntimeException("Invalid token: email not found");
+        }
+        Users user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
+        return venueRepository.findByOwner(user);
+    }
 }

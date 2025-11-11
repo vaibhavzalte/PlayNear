@@ -1,5 +1,6 @@
 package com.uv.backend.repository;
 
+import com.uv.backend.model.Users;
 import com.uv.backend.model.Venue;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -38,5 +39,7 @@ public interface VenueRepository extends JpaRepository<com.uv.backend.model.Venu
             @Param("lng") double lng,
             @Param("radiusKm") double radiusKm
     );
+
+    List<Venue> findByOwner(Users owner);
 }
 
